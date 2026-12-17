@@ -1,0 +1,36 @@
+const run=require('./browser.cjs'),assert=require('node:assert/strict');
+run(async({p,shot,key,click,val})=>{
+ await p.locator('[data-act="practice"]').tap();
+ await p.waitForTimeout(400);assert.ok(await val('touchMode'));
+ await shot('touch');
+ for(let k of ['Q','W']){await p.locator('[data-key="'+k+'"]').tap();await p.waitForTimeout(370)}
+ const btn=await p.locator('[data-key="V"]').boundingBox();
+ const input=await p.context().newCDPSession(p);
+ await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:btn.x+20,y:btn.y+20}]});
+ await p.waitForFunction("duel.cine?.max");
+ await shot('touchpurple');
+ await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await p.waitForFunction('duel.stats.purple===1');
+ assert.equal(await val('duel.stats.damage'),1164);
+ await p.locator('[data-act="pause"]').tap();
+ await click('settings');await click('effects');await click('sound');await click('music');
+ await p.waitForTimeout(300);await shot('settings');assert.equal(await val("mode"),'settings');
+ await click('pause');await click('resume');
+ await p.setViewportSize({width:900,height:420});await p.waitForTimeout(400);await shot('wide');
+ await val("start();duel.skip();duel.castShrine();duel.limit=0");await p.waitForTimeout(240);
+ const r=await p.locator('canvas').boundingBox();
+ await p.touchscreen.tap(r.x+r.width/2,r.y+r.height*.93);
+ await p.waitForFunction('duel.stats.domain===1');
+ assert.equal(await val('duel.stats.answers'),1);assert.equal(await val('duel.stats.cancels'),1);
+ await val("start();duel.skip();duel.phase=3;duel.b.hp=duel.b.trail=500");
+ await p.waitForFunction('duel.cutting');
+ const low=await p.locator('[data-key="S"]').boundingBox();
+ await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:low.x+low.width/2,y:low.y+low.height/2}]});
+ await p.waitForFunction('duel.p.crouch');await shot('crouch-touch');
+ await p.waitForFunction('duel.stats.ducked===1');assert.equal(await val('duel.p.hp'),1200);
+ await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await p.waitForFunction('!duel.p.crouch');
+ await p.locator('[data-act="pause"]').tap();await p.locator('[data-act="menu"]').tap();
+ assert.equal(await p.locator('[data-act="final"]').count(),0);
+ console.log('PASS: touch menu, spells, charged hold, settings, aspect ratios, domain cancellation and crouch');
+},{viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:1.5});

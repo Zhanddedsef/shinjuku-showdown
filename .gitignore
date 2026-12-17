@@ -1,0 +1,28 @@
+# Local builds, release archives and test recordings
+/node_modules/
+/dist/
+/preview/
+/新宿决战.html
+/*.mp4
+/*.zip
+*.log
+
+# Backups and unused concept artwork
+/v[0-9]*/
+/art/cover.png
+/art/logo.png
+/art/jin*.png
+/art/oni*.png
+
+# Editor and local configuration
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.local
+.npmrc

@@ -1,0 +1,66 @@
+'use strict';
+const run=require('./browser.cjs'),assert=require('node:assert/strict');
+run(async({p,val,key,shot,click})=>{
+ await p.context().setOffline(true);
+ assert.equal(await val('document.body.innerText.includes("魔虚罗挑战")'),false);
+ await key('h');assert.equal(await val('mode'),'home');
+ await click('practice');
+ await val("window.requestAnimationFrame=()=>0");await p.waitForTimeout(85);
+ await val(`window.advance=(n)=>{for(let i=0;i<n;i++){duel.update(STEP,held,taps);taps.length=0;fx.advance(STEP);fx.emit(duel)} scene(duel,fx,1/30);updateTouch()};
+ window.reset=()=>{start();duel.skip();duel.aiTimer=30};
+ window.cut=()=>{reset();duel.phase=3;duel.b.hp=duel.b.trail=Math.floor(duel.b.max*.12);advance(1)};
+ duel.b.x=duel.p.x+160`);
+ const frame=async(n,name)=>{await val('advance('+n+')');if(name)await shot(name)};
+ const mouse=p.mouse;
+ await mouse.move(600,280);await mouse.down();await frame(80);
+ assert.ok(await val('duel.stats.damage>=96'));
+ await mouse.down({button:'right'});await frame(69);
+ assert.ok(await val("duel.p.guard&&held.has('RMB')&&held.has('LMB')"));
+ await mouse.up();await frame(18);assert.ok(await val('duel.p.guard'));
+ await mouse.up({button:'right'});await frame(32);assert.equal(await val('duel.p.guard'),0);
+ await mouse.click(580,300,{button:'right'});await frame(5);
+ assert.ok(await val('duel.p.guard>0'));
+ await frame(40);
+ assert.ok(await val('!duel.p.guard&&held.size===0'));
+ await key('Shift');await frame(6);assert.ok(await val('duel.p.dash>0&&duel.p.ground'));
+ await frame(90);await key('Space');await frame(26);assert.ok(await val('duel.p.y>100&&!duel.p.dash'));
+ await p.keyboard.down('s');await frame(65,'low-stance');
+ assert.ok(await val('duel.p.ground&&duel.p.crouch&&duel.p.pose===4'));
+ await p.keyboard.up('s');await frame(3);assert.equal(await val('duel.p.crouch'),false);
+ await val('reset();duel.p.hp=700');await key('e');await frame(86);
+ assert.equal(await val('duel.p.hp'),960);
+ await val('reset()');for(const k of ['u','i','o','j','k','l','h'])await key(k);
+ await frame(20);assert.ok(await val('duel.energy===100&&!duel.p.action&&!duel.p.guard'));
+ await key('q');await frame(64);await key('w');await frame(80);
+ assert.ok(await val('duel.link>0&&duel.cd.blue>0&&duel.cd.red>0&&duel.p.ground'));
+ await key('v');await frame(198);assert.equal(await val('duel.stats.purple'),1);
+ // Both orders and priority during ordinary actions.
+ await val('reset();duel.limit=0');await frame(3,'domains-ready');
+ await key('r');await frame(1);assert.equal(await val('duel.cine.opener'),'gojo');
+ assert.ok(await val("audio.lines.some(l=>l.side==='g')&&audio.lines.some(l=>l.side==='s')"));
+ await frame(235,'domain-cancel');await frame(214,'domain-spent');
+ assert.ok(await val("duel.b.domainCD>9&&duel.p.domainCD>17&&!duel.freeze&&duel.stats.cancels===1&&!duel.clash"));
+ await val('reset();duel.b.hp=duel.b.trail=4100;duel.limit=0');await frame(96,'domain-reply');
+ await key('r');await frame(1);assert.equal(await val('duel.cine.opener'),'sukuna');await frame(363);
+ assert.ok(await val("duel.p.hp===1200&&duel.b.hp===4100&&!duel.freeze&&!duel.clash&&duel.stats.answers===1&&duel.stats.cancels===1"));
+ await val('reset();duel.p.domainCD=1;duel.b.hp=duel.b.trail=4100;duel.limit=100');await frame(360,'qte-cold');
+ await key('r');await frame(104,'qte-hud');assert.ok(await val('duel.clash&&duel.stats.cancels===0'));
+ await frame(540);assert.ok(await val("duel.p.hp===0&&duel.state==='end'"));
+ await val('reset()');await key('Escape');await click('settings');await click('voices');
+ assert.ok(await val('!audio.dialogue&&audio.on'));await click('pause');await click('resume');
+ const before=await val('audio.spoken');await key('q');await frame(100);assert.equal(await val('audio.spoken'),before);
+ await key('Escape');await click('settings');await click('voices');await click('pause');await click('resume');
+ await key('w');await frame(10);assert.ok(await val('audio.spoken')>before);
+ // Move through the last strike with a real input from the browser.
+ await val('cut()');await frame(94,'world-warn');await p.keyboard.down('s');
+ await frame(96,'world-duck');await frame(35,'world-cut');
+ assert.ok(await val('duel.stats.ducked===1&&duel.p.hp===duel.p.max'));
+ await p.keyboard.up('s');await frame(33);assert.equal(await val('duel.p.crouch'),false);
+ await val('cut()');await frame(208);await key('Shift');await frame(24,'world-hit');
+ assert.equal(await val('duel.p.hp'),120);
+ await val('cut()');await frame(178);await key('Space');await frame(48);
+ assert.equal(await val('duel.p.hp'),120);
+ await val('cut()');await frame(206);await mouse.down({button:'right'});await frame(23);await mouse.up({button:'right'});
+ assert.equal(await val('duel.p.hp'),120);
+ console.log('PASS: mouse chord, instant guard, new bindings, crouch, both domain openers and the crouch-only slash')
+})

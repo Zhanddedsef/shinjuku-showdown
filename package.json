@@ -1,0 +1,23 @@
+{
+  "name": "shinjuku-showdown",
+  "version": "1.3.0",
+  "description": "新宿决战 · 离线同人对战游戏",
+  "scripts": {
+    "build": "node tools/build.cjs",
+    "art": "node tools/art.cjs",
+    "test": "node tests/engine.cjs && node tests/general.cjs && node tests/rules.cjs",
+    "check": "npm run build && npm test && node tests/browser.cjs && node tests/scenes.cjs && node tests/touch.cjs && node tests/journey.cjs && node tests/assist.cjs && node tests/controls.cjs",
+    "package": "npm run build && node tools/package.cjs",
+    "demo": "node tools/record.cjs"
+  },
+  "type": "commonjs",
+  "devDependencies": {
+    "fflate": "^0.8.4",
+    "playwright-core": "^1.66.0",
+    "sharp": "^0.35.6"
+  },
+  "private": true,
+  "optionalDependencies": {
+    "@ffmpeg-installer/win32-x64": "^4.1.0"
+  }
+}
